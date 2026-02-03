@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediQueue - Skip the Clinic Queue</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      padding: 20px 0;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+      z-index: 1000;
+      animation: slideDown 0.5s ease;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, #00a8a8 0%, #00d4aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo i {
+      font-size: 2rem;
+      color: #00a8a8;
+      -webkit-text-fill-color: #00a8a8;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      transition: color 0.3s ease;
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #00a8a8;
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-links a:hover {
+      color: #00a8a8;
+    }
+
+    .btn-nav {
+      background: linear-gradient(135deg, #00a8a8 0%, #00d4aa 100%);
+      color: white;
+      padding: 12px 30px;
+      border-radius: 25px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .btn-nav:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(0, 168, 168, 0.4);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #00a8a8 0%, #00d4aa 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 100px 20px 50px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+      top: -300px;
+      right: -300px;
+      animation: pulse 4s ease-in-out infinite;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+      bottom: -200px;
+      left: -200px;
+      animation: pulse 6s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .hero-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-content h1 {
+      font-size: 3.5rem;
+      color: white;
+      margin-bottom: 20px;
+      line-height: 1.2;
+      animation: fadeInUp 0.8s ease;
+    }
+
+    .hero-content h1 span {
+      background: linear-gradient(45deg, #ffeb3b, #ffc107);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-content p {
+      font-size: 1.3rem;
+      color: rgba(255, 255, 255, 0.95);
+      margin-bottom: 30px;
+      line-height: 1.6;
+      animation: fadeInUp 1s ease;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 20px;
+      animation: fadeInUp 1.2s ease;
+    }
+
+    .btn-primary {
+      background: white;
+      color: #00a8a8;
+      padding: 18px 40px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: white;
+      padding: 18px 40px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: 2px solid white;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: white;
+      color: #00a8a8;
+      transform: translateY(-3px);
+    }
+
+    .hero-image {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .hero-image svg {
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
+    }
+
+    .stats {
+      background: white;
+      padding: 80px 20px;
+    }
+
+    .stats-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+      text-align: center;
+    }
+
+    .stat-card {
+      animation: fadeInUp 0.8s ease;
+      padding: 30px;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-10px);
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2f7 100%);
+    }
+
+    .stat-card i {
+      font-size: 3.5rem;
+      background: linear-gradient(135deg, #00a8a8 0%, #00d4aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 15px;
+    }
+
+    .stat-number {
+      font-size: 3.5rem;
+      font-weight: bold;
+      background: linear-gradient(135deg, #00a8a8 0%, #00d4aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .stat-label {
+      color: #666;
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    .features {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2f7 100%);
+      padding: 100px 20px;
+    }
+
+    .features-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-header h2 {
+      font-size: 3rem;
+      background: linear-gradient(135deg, #00a8a8 0%, #00d4aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 15px;
+    }
+
+    .section-header p {
+      font-size: 1.3rem;
+      color: #666;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+    }
+
+    .feature-card {
+      background: white;
+      padding: 40px;
+      border-radius: 25px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+      transition: all 0.4s ease;
+      animation: fadeInUp 0.8s ease;
+      border: 2px solid transparent;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-15px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+      border-color: #00a8a8;
+    }
+
+    .feature-icon {
+      width: 90px;
+      height: 90px;
+      background: linear-gradient(135deg, #00a8a8 0%, #00d4aa 100%);
+      border-radius: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 25px;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon {
+      transform: rotateY(360deg);
+    }
+
+    .feature-icon i {
+      font-size: 2.8rem;
+      color: white;
+    }
+
+    .feature-card h3 {
+      font-size: 1.6rem;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .feature-card p {
+      color: #666;
+      line-height: 1.8;
+      font-size: 1.05rem;
+    }
+
+    .how-it-works {
+      padding: 100px 20px;
+      background: white;
+    }
+
+    .steps-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 60px;
+      margin-top: 60px;
+      position: relative;
+    }
+
+    .step {
+      text-align: center;
+      position: relative;
+      animation: fadeInUp 0.8s ease;
+    }
+
+    .step-number {
+      width: 90px;
+      height: 90px;
+      background: linear-gradient(135deg, #00a8a8 0%, #00d4aa 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 25px;
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: white;
+      box-shadow: 0 10px 30px rgba(0, 168, 168, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .step:hover .step-number {
+      transform: scale(1.1);
+      box-shadow: 0 15px 40px rgba(0, 168, 168, 0.6);
+    }
+
+    .step h3 {
+      font-size: 1.6rem;
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    .step p {
+      color: #666;
+      line-height: 1.8;
+      font-size: 1.05rem;
+    }
+
+    .step::after {
+      content: '→';
+      position: absolute;
+      right: -40px;
+      top: 40px;
+      font-size: 2.5rem;
+      color: #00a8a8;
+      font-weight: bold;
+    }
+
+    .step:last-child::after {
+      display: none;
+    }
+
+    .testimonials {
+      background: linear-gradient(135deg, #00a8a8 0%, #00d4aa 100%);
+      padding: 100px 20px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .testimonials::before {
+      content: '"';
+      position: absolute;
+      font-size: 30rem;
+      color: rgba(255,255,255,0.05);
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: Georgia, serif;
+    }
+
+    .testimonials-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 40px;
+      margin-top: 60px;
+    }
+
+    .testimonial-card {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 40px;
+      border-radius: 25px;
+      backdrop-filter: blur(10px);
+      animation: fadeInUp 0.8s ease;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .testimonial-card:hover {
+      transform: translateY(-10px);
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .testimonial-rating {
+      color: #ffeb3b;
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    .testimonial-text {
+      font-size: 1.15rem;
+      line-height: 1.8;
+      margin-bottom: 25px;
+      font-style: italic;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .author-avatar {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      color: #00a8a8;
+    }
+
+    .author-info h4 {
+      margin-bottom: 5px;
+      font-size: 1.1rem;
+    }
+
+    .author-info p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .cta {
+      background: white;
+      padding: 120px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta::before {
+      content: '';
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: linear-gradient(135deg, rgba(0,168,168,0.1) 0%, rgba(0,212,170,0.1) 100%);
+      border-radius: 50%;
+      top: -250px;
+      right: -250px;
+    }
+
+    .cta-container {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .cta h2 {
+      font-size: 3.5rem;
+      background: linear-gradient(135deg, #00a8a8 0%, #00d4aa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+    }
+
+    .cta p {
+      font-size: 1.4rem;
+      color: #666;
+      margin-bottom: 40px;
+    }
+
+    .footer {
+      background: #1a1a2e;
+      color: white;
+      padding: 60px 20px 20px;
+    }
+
+    .footer-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+      margin-bottom: 40px;
+    }
+
+    .footer-section h3 {
+      margin-bottom: 20px;
+      font-size: 1.4rem;
+    }
+
+    .footer-section ul {
+      list-style: none;
+    }
+
+    .footer-section ul li {
+      margin-bottom: 12px;
+    }
+
+    .footer-section ul li a {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .footer-section ul li a:hover {
+      color: #00d4aa;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .social-links a {
+      width: 45px;
+      height: 45px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .social-links a:hover {
+      background: linear-gradient(135deg, #00a8a8 0%, #00d4aa 100%);
+      transform: translateY(-5px);
+    }
+
+    .footer-bottom {
+      text-align: center;
+      padding-top: 30px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-20px);
+      }
+    }
+
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .menu-toggle span {
+      width: 25px;
+      height: 3px;
+      background: #333;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    @media (max-width: 968px) {
+      .nav-links {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: flex;
+      }
+
+      .hero-container {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .hero-content h1 {
+        font-size: 2.5rem;
+      }
+
+      .hero-buttons {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .stats-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .step::after {
+        display: none;
+      }
+
+      .testimonials-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .section-header h2 {
+        font-size: 2.2rem;
+      }
+
+      .cta h2 {
+        font-size: 2.5rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .stats-container {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-container {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-content h1 {
+        font-size: 2rem;
+      }
+
+      .cta h2 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">
+        <i class="fas fa-hospital-alt"></i>
+        <span>MediQueue</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#testimonials">Testimonials</a></li>
+        <li><a href="login.html" class="btn-nav">Get Access</a></li>
+      </ul>
+      <div class="menu-toggle" onclick="toggleMenu()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-container">
+      <div class="hero-content">
+        <h1>Skip the <span>Clinic Queue</span> Forever</h1>
+        <p>Book your token online and track your turn in real-time. No more waiting for hours in crowded waiting rooms. Save time, stay healthy, stay safe.</p>
+        <div class="hero-buttons">
+          <a href="login.html" class="btn-primary">
+            <i class="fas fa-sign-in-alt"></i> Get Started
+          </a>
+          <a href="#how-it-works" class="btn-secondary">
+            <i class="fas fa-play-circle"></i> Learn More
+          </a>
+        </div>
+      </div>
+      <div class="hero-image">
+        <svg viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="phoneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:#00a8a8;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#00d4aa;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <circle cx="300" cy="250" r="200" fill="rgba(255,255,255,0.1)"/>
+          <rect x="200" y="100" width="200" height="350" rx="20" fill="white" stroke="url(#phoneGrad)" stroke-width="5"/>
+          <rect x="215" y="130" width="170" height="280" rx="10" fill="#f0f9ff"/>
+          <circle cx="300" cy="110" r="5" fill="#00a8a8"/>
+          <rect x="280" y="105" width="40" height="3" rx="2" fill="#00a8a8"/>
+          <text x="300" y="210" font-size="60" font-weight="bold" fill="#00a8a8" text-anchor="middle">42</text>
+          <text x="300" y="240" font-size="16" fill="#666" text-anchor="middle">Your Token</text>
+          <circle cx="250" cy="280" r="8" fill="#4CAF50"/>
+          <text x="270" y="285" font-size="14" fill="#333">Token: 38</text>
+          <circle cx="250" cy="310" r="8" fill="#FF9800"/>
+          <text x="270" y="315" font-size="14" fill="#333">Ahead: 3</text>
+          <circle cx="250" cy="340" r="8" fill="#00a8a8"/>
+          <text x="270" y="345" font-size="14" fill="#333">Wait: 12m</text>
+          <circle cx="300" cy="425" r="15" fill="#00a8a8" opacity="0.3"/>
+          <g opacity="0.8">
+            <rect x="420" y="120" width="140" height="60" rx="15" fill="white" stroke="#00a8a8" stroke-width="3"/>
+            <text x="440" y="145" font-size="12" fill="#00a8a8" font-weight="bold">🔔 Alert</text>
+            <text x="440" y="165" font-size="10" fill="#666">2 patients ahead!</text>
+            <rect x="40" y="200" width="140" height="60" rx="15" fill="white" stroke="#4CAF50" stroke-width="3"/>
+            <text x="60" y="225" font-size="12" fill="#4CAF50" font-weight="bold">✓ Confirmed</text>
+            <text x="60" y="245" font-size="10" fill="#666">Token booked!</text>
+            <circle cx="80" cy="380" r="30" fill="rgba(255,255,255,0.2)"/>
+            <text x="80" y="390" font-size="35" text-anchor="middle">🏥</text>
+            <circle cx="520" cy="350" r="30" fill="rgba(255,255,255,0.2)"/>
+            <text x="520" y="360" font-size="35" text-anchor="middle">⏱️</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stats-container">
+      <div class="stat-card">
+        <i class="fas fa-users"></i>
+        <div class="stat-number">10,000+</div>
+        <div class="stat-label">Happy Patients</div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-user-md"></i>
+        <div class="stat-number">500+</div>
+        <div class="stat-label">Doctors</div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-hospital"></i>
+        <div class="stat-number">100+</div>
+        <div class="stat-label">Clinics</div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-clock"></i>
+        <div class="stat-number">2hrs</div>
+        <div class="stat-label">Avg. Time Saved</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="features-container">
+      <div class="section-header">
+        <h2>Why Choose MediQueue?</h2>
+        <p>Experience healthcare the modern way</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-mobile-alt"></i>
+          </div>
+          <h3>Book From Anywhere</h3>
+          <p>Take your token from the comfort of your home. No need to physically visit the clinic to stand in queue.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <h3>Real-Time Tracking</h3>
+          <p>See exactly where you are in the queue with live updates. Know your estimated wait time to the minute.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-bell"></i>
+          </div>
+          <h3>Smart Notifications</h3>
+          <p>Get timely alerts when your turn is approaching. Never miss your appointment or wait unnecessarily.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-shield-alt"></i>
+          </div>
+          <h3>Contactless & Safe</h3>
+          <p>Reduce exposure to crowded waiting rooms. Maintain social distancing while getting quality healthcare.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-history"></i>
+          </div>
+          <h3>Visit History</h3>
+          <p>Access your complete medical visit history. Track past appointments, tokens, and wait times effortlessly.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-tachometer-alt"></i>
+          </div>
+          <h3>Queue Analytics</h3>
+          <p>View rush status and plan your visit. Choose the best time to visit based on real-time clinic traffic.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how-it-works" id="how-it-works">
+    <div class="steps-container">
+      <div class="section-header">
+        <h2>How It Works</h2>
+        <p>Get started in just 3 simple steps</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h3>Login & Register</h3>
+          <p>Create your account or login to access the patient dashboard. Quick and secure registration process.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <h3>Book Token</h3>
+          <p>Select your doctor, enter details and get your token instantly with estimated wait time and queue position.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <h3>Track & Visit</h3>
+          <p>Monitor your queue status in real-time and arrive at the clinic just before your turn. Simple and easy!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="testimonials" id="testimonials">
+    <div class="testimonials-container">
+      <div class="section-header">
+        <h2>What Patients Say</h2>
+        <p>Real experiences from real people</p>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+          <div class="testimonial-text">
+            "MediQueue has completely changed how I visit the doctor. No more 2-hour waits! I can relax at home and arrive just when my turn comes."
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar">
+              <i class="fas fa-user"></i>
+            </div>
+            <div class="author-info">
+              <h4>Priya Sharma</h4>
+              <p>Software Engineer</p>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+          <div class="testimonial-text">
+            "As a working parent, this is a lifesaver. I can book tokens for my kids' checkups and plan my day accordingly. Highly recommended!"
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar">
+              <i class="fas fa-user"></i>
+            </div>
+            <div class="author-info">
+              <h4>Rajesh Kumar</h4>
+              <p>Business Owner</p>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="testimonial-rating">⭐⭐⭐⭐⭐</div>
+          <div class="testimonial-text">
+            "The real-time notifications are amazing! I knew exactly when to leave home. Saved me so much time and stress. Thank you MediQueue!"
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar">
+              <i class="fas fa-user"></i>
+            </div>
+            <div class="author-info">
+              <h4>Anjali Desai</h4>
+              <p>Teacher</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="cta-container">
+      <h2>Ready to Skip the Queue?</h2>
+      <p>Join thousands of patients who are already saving time with MediQueue</p>
+      <a href="login.html" class="btn-primary" style="font-size: 1.2rem; padding: 20px 50px; display: inline-block; text-decoration: none;">
+        <i class="fas fa-user-plus"></i> Create Account Now
+      </a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-section">
+        <h3><i class="fas fa-hospital-alt"></i> MediQueue</h3>
+        <p style="color: rgba(255,255,255,0.7); margin-top: 15px;">
+          Making healthcare accessible and stress-free for everyone. Skip the queue, save your time.
+        </p>
+        <div class="social-links">
+          <a href="#"><i class="fab fa-facebook-f"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#testimonials">Testimonials</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Support</h3>
+        <ul>
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <ul>
+          <li><i class="fas fa-envelope"></i> support@mediqueue.com</li>
+          <li><i class="fas fa-phone"></i> +91 98765 43210</li>
+          <li><i class="fas fa-map-marker-alt"></i> Mumbai, Maharashtra</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 MediQueue. All rights reserved. Made with ❤️ for better healthcare.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (href !== '#' && href.startsWith('#')) {
+          e.preventDefault();
+          const target = document.querySelector(href);
+          if (target) {
+            target.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start'
+            });
+          }
+        }
+      });
+    });
+
+    function toggleMenu() {
+      const navLinks = document.querySelector('.nav-links');
+      const menuToggle = document.querySelector('.menu-toggle');
+      
+      navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+      menuToggle.classList.toggle('active');
+    }
+
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 50) {
+        navbar.style.boxShadow = '0 5px 30px rgba(0,0,0,0.15)';
+      } else {
+        navbar.style.boxShadow = '0 2px 20px rgba(0,0,0,0.08)';
+      }
+    });
+  </script>
+
+</body>
+</html>
